@@ -8,11 +8,13 @@ import {
   type Listening,
   UpstreamError,
   fetchCalendar,
+  fetchContributions,
   fetchListenBrainz,
   fetchListening,
   githubAccount,
   lastfmAccount,
   normalizeCalendar,
+  normalizeContributions,
   normalizeListening,
   requestJson,
 } from "../api/_lib/providers.ts";
@@ -216,6 +218,63 @@ describe("ProviderTests", () => {
     assert.ok(account !== null);
     assert.ok(!String(account).includes("a".repeat(32)));
     assert.ok(!inspect(account).includes("a".repeat(32)));
+  });
+
+  it("contributions keeps at most 4 merged upstream PRs sorted newest first", async () => {
+    const nodes = [
+      {
+        title: "Oldest PR",
+        url: "https://github.com/org/repo-5/pull/5",
+        mergedAt: "2026-10-01T00:00:00Z",
+        repository: { nameWithOwner: "org/repo-5", name: "repo-5", owner: { login: "org" } },
+      },
+      {
+        title: "Own repo PR should be ignored",
+        url: "https://github.com/ryanakml/own/pull/99",
+        mergedAt: "2026-12-01T00:00:00Z",
+        repository: { nameWithOwner: "ryanakml/own", name: "own", owner: { login: "ryanakml" } },
+      },
+      {
+        title: "Second PR",
+        url: "https://github.com/org/repo-2/pull/2",
+        mergedAt: "2026-10-20T00:00:00Z",
+        repository: { nameWithOwner: "org/repo-2", name: "repo-2", owner: { login: "org" } },
+      },
+      {
+        title: "Newest PR",
+        url: "https://github.com/org/repo-1/pull/1",
+        mergedAt: "2026-10-23T00:00:00Z",
+        repository: { nameWithOwner: "org/repo-1", name: "repo-1", owner: { login: "org" } },
+      },
+      {
+        title: "Third PR",
+        url: "https://github.com/org/repo-3/pull/3",
+        mergedAt: "2026-10-17T00:00:00Z",
+        repository: { nameWithOwner: "org/repo-3", name: "repo-3", owner: { login: "org" } },
+      },
+      {
+        title: "Fourth PR",
+        url: "https://github.com/org/repo-4/pull/4",
+        mergedAt: "2026-10-12T00:00:00Z",
+        repository: { nameWithOwner: "org/repo-4", name: "repo-4", owner: { login: "org" } },
+      },
+    ];
+
+    const result = normalizeContributions({ data: { search: { nodes } } }, "ryanakml", 4);
+    assert.equal(result.items.length, 4);
+    assert.deepEqual(
+      result.items.map((item) => item.name),
+      ["org/repo-1", "org/repo-2", "org/repo-3", "org/repo-4"],
+    );
+    assert.equal(result.items[0].description, "Newest PR");
+
+    let seenQuery = "";
+    await fetchContributions(new Account("ryanakml", "fixture-token"), async (_input, init) => {
+      const body = JSON.parse(String(init?.body));
+      seenQuery = body.variables.q;
+      return jsonResponse({ data: { search: { nodes: [] } } });
+    });
+    assert.equal(seenQuery, "is:pr is:merged author:ryanakml -user:ryanakml");
   });
 });
 

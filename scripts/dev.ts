@@ -1,6 +1,7 @@
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
+import { GET as getContributions } from "../api/contributions.ts";
 import { GET as getGithub } from "../api/github.ts";
 import { GET as getMusic } from "../api/music.ts";
 
@@ -51,8 +52,13 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  if (url.pathname === "/api/music" || url.pathname === "/api/github") {
-    const response = url.pathname === "/api/music" ? await getMusic() : await getGithub();
+  if (url.pathname === "/api/music" || url.pathname === "/api/github" || url.pathname === "/api/contributions") {
+    const response =
+      url.pathname === "/api/music"
+        ? await getMusic()
+        : url.pathname === "/api/github"
+          ? await getGithub()
+          : await getContributions();
     const headers: Record<string, string> = {};
     response.headers.forEach((value, key) => {
       headers[key] = value;

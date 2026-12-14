@@ -1,8 +1,10 @@
 import {
   type Calendar,
+  type Contributions,
   type Listening,
   UpstreamError,
   fetchCalendar,
+  fetchContributions,
   fetchListenBrainz,
   fetchListening,
   githubAccount,
@@ -105,6 +107,7 @@ export class Feed<T> {
 export function configuredFeeds(): {
   listening: Feed<Listening>;
   calendar: Feed<Calendar>;
+  contributions: Feed<Contributions>;
 } {
   const lbUser = (process.env.LISTENBRAINZ_USERNAME ?? "").trim();
   const lfmAccount = lastfmAccount(
@@ -135,17 +138,27 @@ export function configuredFeeds(): {
       ttlSeconds: 270,
       retrySeconds: 60,
     }),
+    contributions: new Feed<Contributions>(
+      "GitHub Contributions",
+      ghAccount ? () => fetchContributions(ghAccount) : null,
+      {
+        ttlSeconds: 270,
+        retrySeconds: 60,
+      },
+    ),
   };
 }
 
 let cachedFeeds: {
   listening: Feed<Listening>;
   calendar: Feed<Calendar>;
+  contributions: Feed<Contributions>;
 } | null = null;
 
 export function getFeeds(): {
   listening: Feed<Listening>;
   calendar: Feed<Calendar>;
+  contributions: Feed<Contributions>;
 } {
   if (!cachedFeeds) {
     cachedFeeds = configuredFeeds();

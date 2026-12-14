@@ -50,6 +50,19 @@ export interface Calendar {
   weeks: (Day | null)[][];
 }
 
+export interface ContributionItem {
+  id: string;
+  name: string;
+  description: string;
+  href: string;
+  mergedAt: string;
+}
+
+export interface Contributions {
+  username: string;
+  items: ContributionItem[];
+}
+
 export type JsonObject = Record<string, unknown>;
 
 export interface RequestJsonOptions {
@@ -517,4 +530,113 @@ export function githubAccount(username: string, token: string): Account | null {
     return new Account(username, token);
   }
   return null;
+}
+
+export const CONTRIBUTIONS_PRS_QUERY = `
+query MergedContributions($q: String!) {
+  search(query: $q, type: ISSUE, first: 15) {
+    nodes {
+      ... on PullRequest {
+        title
+        url
+        mergedAt
+        repository {
+          nameWithOwner
+          name
+          owner { login }
+        }
+      }
+    }
+  }
+}
+`;
+
+export function normalizeContributions(
+  payload: JsonObject,
+  username: string,
+  limit = 4,
+): Contributions {
+  if (payload["errors"]) {
+    throw new UpstreamError("GitHub GraphQL rejected the query");
+  }
+
+  const nodes = objectValue(objectValue(payload["data"])["search"])["nodes"];
+  if (!Array.isArray(nodes)) {
+    throw new UpstreamError("missing contribution pull requests");
+  }
+
+  const parsed: ContributionItem[] = [];
+  const lowerUser = username.toLowerCase();
+
+  for (const raw of nodes) {
+    const pr = objectValue(raw);
+    const title = metadata(pr["title"]);
+    const url = metadata(pr["url"]);
+    const mergedAt = metadata(pr["mergedAt"]);
+    const repo = objectValue(pr["repository"]);
+    const nameWithOwner = metadata(repo["nameWithOwner"]);
+    const repoName = metadata(repo["name"]);
+    const ownerLogin = metadata(objectValue(repo["owner"])["login"]).toLowerCase();
+
+    if (!title || !url || !mergedAt || (!nameWithOwner && !repoName)) {
+      continue;
+    }
+    if (ownerLogin && ownerLogin === lowerUser) {
+      continue;
+    }
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      continue;
+    }
+    if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "github.com") {
+      continue;
+    }
+    if (Number.isNaN(Date.parse(mergedAt))) {
+      continue;
+    }
+
+    const displayName = nameWithOwner || repoName;
+    const slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    parsed.push({
+      id: `pr-${parsed.length}-${slug || "repo"}`,
+      name: displayName,
+      description: title,
+      href: parsedUrl.toString(),
+      mergedAt,
+    });
+  }
+
+  parsed.sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt));
+
+  return {
+    username,
+    items: parsed.slice(0, Math.max(0, limit)),
+  };
+}
+
+export async function fetchContributions(
+  account: Account,
+  fetchImpl: typeof fetch = fetch,
+  limit = 4,
+): Promise<Contributions> {
+  const q = `is:pr is:merged author:${account.username} -user:${account.username}`;
+  const body = JSON.stringify({
+    query: CONTRIBUTIONS_PRS_QUERY,
+    variables: { q },
+  });
+
+  const payload = await requestJson("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${account.credential}`,
+      "Content-Type": "application/json",
+    },
+    body,
+    fetchImpl,
+  });
+
+  return normalizeContributions(payload, account.username, limit);
 }

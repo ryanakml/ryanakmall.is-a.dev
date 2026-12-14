@@ -107,6 +107,7 @@ function About() {
 
 function Portfolio({ initialFontReady }) {
   const [time, setTime] = C.useState(() => new Date());
+  const [liveContributions, setLiveContributions] = C.useState(null);
   const [entranceSettings] = C.useState(yd);
   const reduceMotion = au();
   const entranceVariants = C.useMemo(
@@ -137,11 +138,37 @@ function Portfolio({ initialFontReady }) {
     };
   }, []);
 
+  C.useEffect(() => {
+    const controller = new AbortController();
+    let timer = 0;
+    async function loadContributions() {
+      if (document.hidden || controller.signal.aborted) return;
+      try {
+        const res = await fetch("/api/contributions", { signal: controller.signal, cache: "no-store" });
+        if (res.ok) {
+          const body = await res.json();
+          if (!controller.signal.aborted && body?.data?.items?.length) {
+            setLiveContributions(body.data.items.slice(0, 4));
+          }
+        }
+      } catch {}
+      if (!controller.signal.aborted) {
+        timer = window.setTimeout(loadContributions, 300_000);
+      }
+    }
+    loadContributions();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   const clock = af(time);
   const [hour, minute] = clock.split(":");
   const entrance = { transformTemplate: pf, variants: entranceVariants };
   const sections = workGroups.map(({ name, items, animationIndex, previews }) => {
     const heading = `${name}-heading`;
+    const activeItems = name === "contribution" && liveContributions ? liveContributions.slice(0, 4) : items;
     return element("section", {
       key: name,
       "aria-labelledby": heading,
@@ -149,7 +176,16 @@ function Portfolio({ initialFontReady }) {
     },
     element(fu.h2, { ...entrance, className: "secondary entrance-row", custom: animationIndex, id: heading }, name),
     element("div", { className: "work-list" },
-      items.map((row, index) => workRow(row, animationIndex + index + 1, entranceVariants, previews))));
+      activeItems.map((row, index) => workRow(row, animationIndex + index + 1, entranceVariants, previews))),
+    name === "contribution"
+      ? element(fu.div, { ...entrance, className: "entrance-row", custom: animationIndex + activeItems.length + 1 },
+          element("a", {
+            className: "secondary contribution-more",
+            href: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Aryanakml+-user%3Aryanakml",
+            target: "_blank",
+            rel: "noreferrer",
+          }, "more"))
+      : null);
   });
 
   return element(C.Fragment, null,
