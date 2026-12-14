@@ -234,6 +234,10 @@
   text-decoration: underline;
 }
 
+.entrance-row:has(> .contribution-more) {
+  margin-block-start: -12px;
+}
+
 .contribution-more {
   display: inline-block;
   width: fit-content;
