@@ -352,7 +352,7 @@ export async function fetchListenBrainz(
   const base = `https://api.listenbrainz.org/1/user/${encodeURIComponent(username)}`;
   const headers = { "User-Agent": "RyanPortfolio/1.0 (https://github.com/ryanakml)" };
   const current = await requestJson(`${base}/playing-now`, {
-    timeoutMs: 3500,
+    timeoutMs: 5000,
     headers,
     fetchImpl,
   });
@@ -361,7 +361,7 @@ export async function fetchListenBrainz(
     return { track: playingTrack };
   }
   const latest = await requestJson(`${base}/listens?count=1`, {
-    timeoutMs: 3500,
+    timeoutMs: 5000,
     headers,
     fetchImpl,
   });
