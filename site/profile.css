@@ -253,11 +253,11 @@
 }
 
 .portfolio-layout {
-  max-width: 704px;
+  max-width: 656px;
 }
 
 .intro-primary {
-  grid-template-columns: 496px 1fr 8px;
+  grid-template-columns: 448px 1fr 8px;
 }
 
 a.work-row {
@@ -265,13 +265,13 @@ a.work-row {
 }
 
 .work-row {
-  grid-template-columns: 162px minmax(0, 1fr);
+  grid-template-columns: 160px minmax(0, 1fr);
   column-gap: 16px;
 }
 
 .work-row p,
 .work-row .secondary {
-  max-width: none;
+  max-width: 404px;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -286,5 +286,10 @@ a.work-row {
   .work-row {
     grid-template-columns: 132px minmax(0, 1fr);
     column-gap: 12px;
+  }
+
+  .work-row p,
+  .work-row .secondary {
+    max-width: none;
   }
 }
