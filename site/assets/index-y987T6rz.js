@@ -91,18 +91,27 @@ const aboutParagraphs = [
   "These days I'm a designer and member of the technical staff at Anthropic, working on Duet. On the side I'm building hilos, a team chat where the coding agents are members too. Before that I was on the creative team at Vercel working on v0, and before that I co-founded Lummi, which Udemy acquired in 2025. I teach on YouTube and Udemy, and I write on Substack when I remember.",
 ];
 
-function About() {
-  return element("section", { id: "about", className: "about-section", "aria-labelledby": "about-heading" },
-    element("h2", { id: "about-heading" }, "about"),
-    element("div", { className: "about-copy" }, aboutParagraphs.map((text) => element("p", { key: text }, text))),
-    element("div", { className: "about-signoff" },
-      element("p", null, "All of this also exists as a place you can walk around: ",
-        element("a", { href: "https://world.pablostanley.com", target: "_blank", rel: "noreferrer" }, "Pablo's World"),
-        ", the same work with grass and a jump button."),
-      element("p", null, "Still digging? There's a ",
-        element("a", { href: "https://pablostanley.com/messy" }, "messy pile"),
-        " of illustrations, videos, and old work, just dumped in one place."),
-      element("p", null, "Un abrazote.")));
+function About({ entranceVariants, transformTemplate }) {
+  const row = { className: "entrance-row", transformTemplate, variants: entranceVariants };
+  return element(fu.section, {
+    id: "about",
+    className: "about-section",
+    "aria-labelledby": "about-heading",
+    initial: "hidden",
+    whileInView: "visible",
+    viewport: { once: true, amount: "some" },
+  },
+  element(fu.h2, { ...row, id: "about-heading", custom: 0 }, "about"),
+  element("div", { className: "about-copy" },
+    aboutParagraphs.map((text, index) => element(fu.p, { ...row, key: text, custom: index + 1 }, text))),
+  element(fu.div, { ...row, className: "about-signoff entrance-row", custom: aboutParagraphs.length + 1 },
+    element("p", null, "All of this also exists as a place you can walk around: ",
+      element("a", { href: "https://world.pablostanley.com", target: "_blank", rel: "noreferrer" }, "Pablo's World"),
+      ", the same work with grass and a jump button."),
+    element("p", null, "Still digging? There's a ",
+      element("a", { href: "https://pablostanley.com/messy" }, "messy pile"),
+      " of illustrations, videos, and old work, just dumped in one place."),
+    element("p", null, "Un abrazote.")));
 }
 
 function Portfolio({ initialFontReady }) {
@@ -221,6 +230,6 @@ function Portfolio({ initialFontReady }) {
         element(fu.div, { ...entrance, className: "contact-links entrance-row", custom: 14 }, contactLinks.map(contactLink))),
       element(Listening, { entranceVariants, transformTemplate: pf }),
       element(Contributions, { entranceVariants, transformTemplate: pf }),
-      element(About))));
+      element(About, { entranceVariants, transformTemplate: pf }))));
 }
 async function bf(){let e=await Xd(document.fonts,`J`);(0,du.createRoot)(document.getElementById(`root`)).render((0,W.jsx)(C.StrictMode,{children:(0,W.jsx)(Portfolio,{initialFontReady:e})}))}bf();
