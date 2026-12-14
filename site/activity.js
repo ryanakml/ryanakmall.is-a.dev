@@ -185,7 +185,7 @@ export function createActivitySections(React, motion) {
       variants: entranceVariants,
       transformTemplate,
       custom: 20,
-    }, h("h2", { className: "secondary", id: "github-heading" }, "github",
+    }, h("h2", { className: "secondary", id: "github-heading" }, "github contribution",
       feed.data && feed.status === "stale" ? h("span", { className: "activity-note" }, " · updates paused") : null),
     calendar,
     tooltip && tooltipDay ? h("span", {
