@@ -22,6 +22,7 @@
 }
 
 .link-preview-panel {
+  display: none;
   position: absolute;
   inset-inline-start: var(--preview-offset, 0px);
   inset-block-end: 100%;
