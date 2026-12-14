@@ -21,7 +21,7 @@ updateBrowserAppearance();
 function applyTheme(theme) {
   root.dataset.theme = theme;
   try {
-    localStorage.setItem("jay_theme", theme);
+    localStorage.setItem("ryan_theme", theme);
   } catch {
     // The selected theme still applies when storage is unavailable.
   }

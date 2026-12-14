@@ -78,7 +78,7 @@ export async function requestJson(url: string, options: RequestJsonOptions = {})
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   if (!requestHeaders.has("User-Agent")) {
-    requestHeaders.set("User-Agent", "Jaytel-Activity/1.0");
+    requestHeaders.set("User-Agent", "RyanPortfolio-Activity/1.0");
   }
 
   let response: Response;
@@ -337,7 +337,7 @@ export async function fetchListenBrainz(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Listening> {
   const base = `https://api.listenbrainz.org/1/user/${encodeURIComponent(username)}`;
-  const headers = { "User-Agent": "JayPortfolio/1.0 (https://github.com/ryanakml)" };
+  const headers = { "User-Agent": "RyanPortfolio/1.0 (https://github.com/ryanakml)" };
   const current = await requestJson(`${base}/playing-now`, {
     timeoutMs: 3500,
     headers,
