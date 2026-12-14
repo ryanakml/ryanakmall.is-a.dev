@@ -1,0 +1,116 @@
+.activity-track {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+}
+
+.activity-artwork {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 7%, var(--background));
+}
+
+.activity-artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activity-waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--foreground-secondary);
+}
+
+.activity-waveform span {
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .activity-waveform[data-playing="true"] span {
+    animation: activity-waveform-pulse 650ms ease-in-out infinite alternate;
+  }
+
+  .activity-waveform[data-playing="true"] span:nth-child(even) {
+    animation-duration: 480ms;
+  }
+}
+
+@keyframes activity-waveform-pulse {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.1); }
+}
+
+.activity-track-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.activity-track-copy span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activity-listening .activity-message {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+}
+
+.activity-note {
+  font-size: 13px;
+}
+
+.activity-github {
+  position: relative;
+}
+
+.activity-github .activity-message {
+  display: grid;
+  align-content: center;
+  min-height: 112px;
+}
+
+.activity-github .github-scroll {
+  overscroll-behavior-inline: contain;
+}
+
+.activity-github .github-scroll:is(:hover, :focus-within) .github-month {
+  opacity: 1;
+}
+
+.github-placeholder {
+  aspect-ratio: 1;
+}
+
+.github-tooltip {
+  position: absolute;
+  z-index: 1;
+  left: clamp(126px, var(--tooltip-x), calc(100% - 126px));
+  transform: translate(-50%, calc(-100% - 7px));
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 93%, var(--background));
+  color: var(--background);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-github .github-month { transition: none; }
+}

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://ryanakmall.is-a.dev/sitemap.xml

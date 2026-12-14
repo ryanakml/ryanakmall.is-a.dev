@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      try {
+        const theme = localStorage.getItem("jay_theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ryan, programmer." />
+    <meta property="og:title" content="Ryan" />
+    <meta property="og:description" content="Ryan, programmer." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Ryan" />
+    <meta name="twitter:description" content="Ryan, programmer." />
+    <link rel="preload" href="/fonts/j.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "name": "Ryan",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Ryan",
+          "jobTitle": "Programmer",
+          "sameAs": ["https://github.com/ryanakml", "https://www.linkedin.com/in/ryanakmalpasya/"]
+        }
+      }
+    </script>
+    <link rel="icon" id="site-icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#f5f5f4" />
+    <script>
+      if (!["ryanakmall.is-a.dev", "www.ryanakmall.is-a.dev", "ryanakml.is-a.dev", "www.ryanakml.is-a.dev"].includes(window.location.hostname)) {
+        const robots = document.createElement("meta")
+        robots.name = "robots"
+        robots.content = "noindex, nofollow, nosnippet, noimageindex"
+        document.head.append(robots)
+      }
+    </script>
+    <title>Ryan</title>
+    <script type="module" crossorigin src="/assets/index-y987T6rz.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DflZJZMH.css">
+    <link rel="stylesheet" href="/theme.css">
+    <link rel="stylesheet" href="/profile.css">
+    <link rel="stylesheet" href="/activity.css">
+  </head>
+  <body>
+    <script type="application/json" id="portfolio-projects">
+      [
+        {
+          "name": "work",
+          "previews": true,
+          "animationIndex": 4,
+          "items": [
+            {"id": "shopify", "name": "Shopify", "description": "Formed and led the Product Design Studio", "href": "https://shopify.com"},
+            {"id": "molly", "name": "Molly", "description": "Design studio and product incubator,\nacquired by Shopify", "href": "https://molly.studio"},
+            {"id": "apple", "name": "Apple", "description": "Designed interactive product launch experiences", "href": "https://apple.com"}
+          ]
+        },
+        {
+          "name": "contribution",
+          "animationIndex": 8,
+          "items": [
+            {"id": "twombly", "name": "Twombly", "description": "A collaborative canvas for agent explorations", "href": "https://twombly.app/"},
+            {"id": "pose", "name": "Pose", "description": "Individualized product photography for e-commerce", "href": "https://pose.shop/"},
+            {"id": "ioio", "name": "ioio", "description": "Personal agent to agent communication", "href": "https://ioio.bot/"},
+            {"id": "artifact", "name": "Artifact", "description": "Incubated and designed in-house at Shopify", "href": "https://x.com/Jaytel/status/2016917530854465717"}
+          ]
+        }
+      ]
+    </script>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,58 +1,43 @@
-# Ryan Akmal Pasya: Personal Portfolio
+# Ryan Akmal Pasya — Personal Portfolio
 
-Personal portfolio and engineering showcase for Ryan Akmal Pasya ([@ryanakml](https://github.com/ryanakml)).
+Static portfolio (`site/`) paired with TypeScript Vercel Functions (`api/music.ts`, `api/github.ts`) for live listening activity and GitHub contribution history, targeted for `ryanakml.is-a.dev`.
 
-An editorial, high-performance web experience highlighting full-stack engineering, distributed systems, and open-source contributions.
+## Local Development
 
-## Tech Stack
+Requires Node.js 24+.
 
-- **Runtime & Framework**: React 18
-- **Build Tool**: Vite 6
-- **Animations**: Framer Motion 11
-- **Icons & Graphics**: `@thesvg/react` + custom SVG choreography
-- **Styling**: Modern semantic CSS with design tokens
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ (tested on Node 22 / 24)
-- npm or pnpm
-
-### Installation
-
-```bash
-npm install
-```
-
-### Local Development
-
-```bash
+```sh
+npm ci
+cp -n .env.example .env
+chmod 600 .env
 npm run dev
 ```
 
-The Vite dev server will start at `http://localhost:5173/`.
+The local preview runs at `http://127.0.0.1:4175/`. Set `PORT` to use another port.
 
-### Production Build
+### Environment Variables
 
-```bash
-npm run build
-npm run preview
+| Variable | Description |
+| --- | --- |
+| `LISTENBRAINZ_USERNAME` | ListenBrainz account for listening activity |
+| `LASTFM_USERNAME` | Optional Last.fm account when ListenBrainz is not set |
+| `LASTFM_API_KEY` | Optional Last.fm API key |
+| `GITHUB_USERNAME` | GitHub profile for the contribution heatmap |
+| `GITHUB_TOKEN` | Fine-grained GitHub token with public read access |
+
+## Verification
+
+```sh
+npm test
+npm run lint
+npm run typecheck
 ```
 
-Static build artifacts will be output to the `dist/` directory.
+## Deployment (Vercel)
 
-## Project Structure
+Configured via `vercel.json`:
+- Static assets served from `site/`
+- Serverless Functions at `api/music.ts` (`/api/music`) and `api/github.ts` (`/api/github`)
+- Security header `X-Content-Type-Options: nosniff` applied across all routes
 
-```text
-├── index.html                  # Entry HTML & SEO metadata
-├── src/
-│   ├── main.jsx                # React app entry point
-│   ├── App.jsx                 # Page layout & choreography
-│   ├── styles.css              # Custom styling & animations
-│   └── components/
-│       ├── Graphics.jsx        # Vector & SVG choreographies
-│       └── SkillIconsProvider.jsx # Tech stack badges
-├── public/                     # Static media & downloadable assets
-└── vite.config.js              # Vite configuration
-```
+Set the environment variables above in your Vercel project settings before deploying.
