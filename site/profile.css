@@ -249,11 +249,11 @@
 }
 
 .portfolio-layout {
-  max-width: 720px;
+  max-width: 704px;
 }
 
 .intro-primary {
-  grid-template-columns: 512px 1fr 8px;
+  grid-template-columns: 496px 1fr 8px;
 }
 
 a.work-row {
@@ -261,7 +261,7 @@ a.work-row {
 }
 
 .work-row {
-  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-columns: 162px minmax(0, 1fr);
   column-gap: 16px;
 }
 
